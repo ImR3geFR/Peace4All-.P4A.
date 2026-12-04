@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Hub</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-hover: #222736;
+      --border: #2a3042;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 22px 0 10px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card.mc:hover {
+      border-color: var(--accent-green);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mc .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .edit-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .edit-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .go-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .go-btn:hover {
+      opacity: 0.92;
+    }
+
+    /* In-Page Player Overlay */
+    #player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    #player-overlay.active {
+      display: flex;
+    }
+
+    .toolbar {
+      height: 46px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #active-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #status-pill {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tool-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: #2e3548;
+    }
+
+    #game-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header>
+      <h1>Game Hub</h1>
+      <p>Launches games &amp; Minecraft versions directly inside this frame</p>
+    </header>
+
+    <!-- GN-Math Section -->
+    <div class="section-label">GN-Math Game Library</div>
+    <div class="grid">
+      <div class="card" onclick="launchSaved('gn1')">
+        <div class="card-top">
+          <span class="card-title">GN-Math — Official Repo</span>
+          <span class="badge">CDN Live</span>
+        </div>
+        <div class="card-bottom">
+          <span class="card-sub" id="sub-gn1"></span>
+          <button class="edit-btn" onclick="editUrl(event, 'gn1')">Edit</button>
+        </div>
+      </div>
+
+      <div class="card" onclick="launchSaved('gn2')">
+        <div class="card-top">
+          <span class="card-title">GN-Math — Mirror</span>
+          <span class="badge">Pages / Alt</span>
+        </div>
+        <div class="card-bottom">
+          <span class="card-sub" id="sub-gn2"></span>
+          <button class="edit-btn" onclick="editUrl(event, 'gn2')">Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web Minecraft Section -->
+    <div class="section-label">Web Minecraft Clients</div>
+    <div class="grid">
+      <div class="card mc" onclick="launchSaved('mc1')">
+        <div class="card-top">
+          <span class="card-title">GX Launcher</span>
+          <span class="badge">Web MC</span>
+        </div>
+        <div class="card-bottom">
+          <span class="card-sub" id="sub-mc1"></span>
+          <button class="edit-btn" onclick="editUrl(event, 'mc1')">Edit</button>
+        </div>
+      </div>
+
+      <div class="card mc" onclick="launchSaved('mc2')">
+        <div class="card-top">
+          <span class="card-title">EaglerNoa</span>
+          <span class="badge">Web MC</span>
+        </div>
+        <div class="card-bottom">
+          <span class="card-sub" id="sub-mc2"></span>
+          <button class="edit-btn" onclick="editUrl(event, 'mc2')">Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom URL Loader -->
+    <form class="quick-bar" onsubmit="loadCustomInput(event)">
+      <input
+        id="home-url-input"
+        class="url-input"
+        type="text"
+        placeholder="Paste any game, launcher, or mirror URL to open in-frame..."
+      />
+      <button class="go-btn" type="submit">Open</button>
+    </form>
+  </main>
+
+  <!-- In-Page Player Overlay -->
+  <div id="player-overlay">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="tool-btn" onclick="closeGame()">← Back</button>
+        <span id="active-title">Loading...</span>
+        <span id="status-pill">In-Frame</span>
+      </div>
+      <div class="toolbar-right">
+        <button class="tool-btn" onclick="reloadCurrent()">Reload</button>
+        <button class="tool-btn" onclick="goFullscreen()">Fullscreen</button>
+      </div>
+    </div>
+
+    <iframe
+      id="game-frame"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads allow-modals"
+      allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <script>
+    const defaults = {
+      gn1: {
+        title: 'GN-Math — Official Repo',
+        url: 'https://cdn.jsdelivr.net/gh/gn-math/gn-math.github.io@main/index.html'
+      },
+      gn2: {
+        title: 'GN-Math — Mirror',
+        url: 'https://gn-math.pages.dev'
+      },
+      mc1: {
+        title: 'Minecraft — GX Launcher',
+        url: 'https://gx-launcher.github.io/'
+      },
+      mc2: {
+        title: 'Minecraft — EaglerNoa',
+        url: 'https://eaglernoa.github.io/'
+      }
+    };
+
+    const overlay = document.getElementById('player-overlay');
+    const frame = document.getElementById('game-frame');
+    const titleEl = document.getElementById('active-title');
+    const statusEl = document.getElementById('status-pill');
+    let activeTitle = '';
+    let activeUrl = '';
+
+    function getSaved(key) {
+      try {
+        return localStorage.getItem('hub_v3_' + key) || defaults[key].url;
+      } catch {
+        return defaults[key].url;
+      }
+    }
+
+    function normalizeUrl(raw) {
+      let url = raw.trim();
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      return url;
+    }
+
+    function refreshLabels() {
+      Object.keys(defaults).forEach((key) => {
+        const el = document.getElementById('sub-' + key);
+        if (el) el.textContent = getSaved(key);
+      });
+    }
+
+    function editUrl(event, key) {
+      event.stopPropagation();
+      const updated = prompt('Enter URL for ' + defaults[key].title + ':', getSaved(key));
+      if (updated && updated.trim()) {
+        try {
+          localStorage.setItem('hub_v3_' + key, normalizeUrl(updated));
+        } catch {}
+        refreshLabels();
+      }
+    }
+
+    function launchSaved(key) {
+      loadInFrame(defaults[key].title, getSaved(key));
+    }
+
+    function loadCustomInput(event) {
+      event.preventDefault();
+      const input = document.getElementById('home-url-input');
+      const clean = normalizeUrl(input.value);
+      if (!clean) return;
+      loadInFrame(clean.replace(/^https?:\/\//, ''), clean);
+    }
+
+    // Builds an injected script that forces window.open() and target="_blank" links
+    // to stay inside the current iframe instead of failing or opening external tabs.
+    function buildHookScript(baseHref) {
+      return `<base href="${baseHref}">
+<script>
+(function() {
+  const BASE = ${JSON.stringify(baseHref)};
+  function toAbs(u) {
+    try { return new URL(u, BASE).href; } catch { return u; }
+  }
+
+  // Override window.open so Launch / Play buttons load inside this iframe
+  window.open = function(url) {
+    if (url && url !== 'about:blank' && !String(url).startsWith('javascript:')) {
+      window.location.href = toAbs(url);
+      return window;
+    }
+    // Support launchers that open about:blank and call doc.write(...)
+    let buf = '';
+    let flushed = false;
+    let timer = null;
+    function flush() {
+      if (flushed) return;
+      flushed = true;
+      clearTimeout(timer);
+      const patched = /<base\\b/i.test(buf)
+        ? buf
+        : (/<head[^>]*>/i.test(buf)
+            ? buf.replace(/(<head[^>]*>)/i, '$1<base href="' + BASE + '">')
+            : '<base href="' + BASE + '">' + buf);
+      document.open();
+      document.write(patched);
+      document.close();
+    }
+    return {
+      document: {
+        open() { buf = ''; flushed = false; },
+        write(s) { buf += String(s); clearTimeout(timer); timer = setTimeout(flush, 15); },
+        writeln(s) { this.write(String(s) + '\\n'); },
+        close() { flush(); }
+      },
+      location: {
+        set href(v) { window.location.href = toAbs(v); },
+        get href() { return window.location.href; },
+        replace(v) { window.location.replace(toAbs(v)); },
+        assign(v) { window.location.assign(toAbs(v)); }
+      },
+      focus() {},
+      close() {},
+      closed: false
+    };
+  };
+
+  // Rewrite target="_blank" clicks & keep launcher subpages proxied
+  document.addEventListener('click', function(e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    const raw = a.getAttribute('href');
+    if (!raw || raw.startsWith('#') || raw.startsWith('javascript:')) return;
+    const abs = toAbs(raw);
+
+    if (a.target === '_blank' || a.target === '_top' || a.target === '_parent') {
+      e.preventDefault();
+      window.location.href = abs;
+      return;
+    }
+
+    try {
+      const u = new URL(abs);
+      const b = new URL(BASE);
+      if (u.origin === b.origin && (u.pathname.endsWith('.html') || u.pathname.endsWith('/'))) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'INFRAME_NAV', url: abs }, '*');
+      }
+    } catch {}
+  }, true);
+
+  // Intercept programmatic anchor.click() calls
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    if (this.target === '_blank' || this.target === '_top' || this.target === '_parent') {
+      this.target = '_self';
+    }
+    return origClick.apply(this, arguments);
+  };
+})();
+<\/script>`;
+    }
+
+    async function loadInFrame(title, url) {
+      const clean = normalizeUrl(url);
+      if (!clean) return;
+
+      activeTitle = title;
+      activeUrl = clean;
+      titleEl.textContent = title;
+      statusEl.textContent = 'Loading...';
+      overlay.classList.add('active');
+
+      // Reset frame cleanly
+      frame.removeAttribute('srcdoc');
+      frame.src = 'about:blank';
+
+      try {
+        const res = await fetch(clean);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let html = await res.text();
+
+        // Compute base directory URL from the final resolved URL
+        const finalUrl = res.url || clean;
+        const baseHref = finalUrl.endsWith('/')
+          ? finalUrl
+          : finalUrl.substring(0, finalUrl.lastIndexOf('/') + 1);
+
+        const hook = buildHookScript(baseHref);
+        if (/<head[^>]*>/i.test(html)) {
+          html = html.replace(/(<head[^>]*>)/i, '$1\n' + hook);
+        } else {
+          html = hook + '\n' + html;
+        }
+
+        frame.srcdoc = html;
+        statusEl.textContent = 'In-Frame Hook Active';
+      } catch (err) {
+        // Fallback if a custom mirror blocks CORS fetch
+        frame.removeAttribute('srcdoc');
+        frame.src = clean;
+        statusEl.textContent = 'Direct Frame';
+      }
+    }
+
+    // Keep the window.open hook active when navigating between launcher subpages (e.g. clients.html)
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'INFRAME_NAV' && event.data.url) {
+        loadInFrame(activeTitle, event.data.url);
+      }
+    });
+
+    function reloadCurrent() {
+      if (activeUrl) loadInFrame(activeTitle, activeUrl);
+    }
+
+    function closeGame() {
+      overlay.classList.remove('active');
+      frame.removeAttribute('srcdoc');
+      frame.src = 'about:blank';
+      activeUrl = '';
+    }
+
+    function goFullscreen() {
+      if (frame.requestFullscreen) {
+        frame.requestFullscreen();
+      } else if (frame.webkitRequestFullscreen) {
+        frame.webkitRequestFullscreen();
+      }
+    }
+
+    refreshLabels();
+  </script>
+</body>
+</html>
